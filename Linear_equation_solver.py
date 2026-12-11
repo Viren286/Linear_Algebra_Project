@@ -8,9 +8,14 @@ EPS = 1e-12
 def read_int(prompt):
     while True:
         try:
-            return int(input(prompt))
-        except:
+            value = int(input(prompt))
+        except ValueError:
             print("Enter a valid integer.")
+            continue
+        if value < 1:
+            print("Enter a positive integer.")
+            continue
+        return value
 
 
 def read_float_list(prompt, n):
@@ -20,7 +25,7 @@ def read_float_list(prompt, n):
             if len(parts) != n:
                 raise ValueError
             return parts
-        except:
+        except ValueError:
             print(f"Enter exactly {n} numbers.")
 
 
@@ -154,6 +159,59 @@ def extract_unique_solution(R, n):
     return sol
 
 
+def fmt(v):
+    """Format a number compactly: 2 instead of 2.0, and never -0."""
+    v = 0.0 if is_zero(v) else float(v)
+    if abs(v - round(v)) < 1e-9:
+        return str(int(round(v)))
+    return f"{v:.6g}"
+
+
+def pivot_positions(R, n_vars):
+    """Map each pivot column to the row it leads, in an RREF matrix."""
+    positions = {}
+    for i, row in enumerate(R):
+        for j in range(n_vars):
+            if not is_zero(row[j]):
+                positions[j] = i
+                break
+    return positions
+
+
+def general_solution(R, n_vars):
+    """
+    Return one line per variable describing every solution of a consistent
+    system in RREF. Free variables become parameters t1, t2, ...; each pivot
+    variable is written in terms of them.
+    """
+    pivots = pivot_positions(R, n_vars)
+    free = [j for j in range(n_vars) if j not in pivots]
+    params = {j: f"t{k + 1}" for k, j in enumerate(free)}
+    lines = []
+    for j in range(n_vars):
+        if j in params:
+            lines.append(f"x{j + 1} = {params[j]}   (free)")
+            continue
+        i = pivots[j]
+        expr = fmt(R[i, -1])
+        terms = []
+        for f in free:
+            coeff = -R[i, f]
+            if is_zero(coeff):
+                continue
+            sign = "-" if coeff < 0 else "+"
+            mag = abs(coeff)
+            name = params[f] if is_zero(mag - 1) else f"{fmt(mag)}*{params[f]}"
+            terms.append(f" {sign} {name}")
+        if terms and expr == "0":
+            first = terms[0].strip()
+            expr = (first[2:] if first.startswith("+") else "-" + first[2:]) + "".join(terms[1:])
+        else:
+            expr += "".join(terms)
+        lines.append(f"x{j + 1} = {expr}")
+    return lines
+
+
 def print_matrix(A):
     for row in A:
         print(" ".join(f"{x:10.6f}" for x in row))
@@ -191,10 +249,11 @@ def show_result(R, n):
         sol = extract_unique_solution(R, n)
         print("\nUnique solution:\n")
         for i in range(n):
-            print(f"x{i+1} = {sol[i]}")
+            print(f"x{i+1} = {fmt(sol[i])}")
     else:
-        print("\nInfinitely many solutions.")
-        print("Free variables exist.")
+        print("\nInfinitely many solutions. General solution:\n")
+        for line in general_solution(R, n):
+            print(line)
 
 
 def run():

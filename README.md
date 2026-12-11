@@ -23,7 +23,7 @@ No solution (inconsistent system)
 
 Unique solution
 
-Infinite solutions
+Infinite solutions, printed as a general solution in terms of free parameters
 
 Interactive command-line interface
 
@@ -88,6 +88,19 @@ x3 = 3
 x4 = 4
 x5 = -5
 
+Sample Output (infinitely many solutions)
+
+For x1 + 2x2 - x4 = 3 and x3 + 2x4 = 4 (4 variables, 2 equations):
+
+Infinitely many solutions. General solution:
+
+x1 = 3 - 2*t1 + t2
+x2 = t1   (free)
+x3 = 4 - 2*t2
+x4 = t2   (free)
+
+Pick any values for t1 and t2 to get a specific solution.
+
 How It Works
 
 Converts the system into an augmented matrix
@@ -106,7 +119,7 @@ Possible Outcomes
 Condition	Result
 Contradictory equations	No solution
 Full rank (pivots = variables)	Unique solution
-Rank < variables	Infinite solutions
+Rank < variables	Infinite solutions (general solution printed)
 Project Highlights
 
 No black-box solvers used
